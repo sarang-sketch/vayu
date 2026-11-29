@@ -1,16 +1,43 @@
 /** Gemini chat panel with suggestion chips and streaming-style UX. */
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Loader2, Send, Sparkles, Trash2 } from 'lucide-react';
-import { PERSONA_LABELS } from '@vayusense/shared';
+import { PERSONA_LABELS, type Persona } from '@vayusense/shared';
 import { useAssistant } from '../../hooks/useAssistant';
 import { useAppStore } from '../../store/useAppStore';
 import { Button, Card, cn } from '../ui';
 
-const STARTER_PROMPTS = [
-  'Is it safe for my kids to play outside today?',
-  'How do I keep indoor air clean without a purifier?',
-  'What is the impact of switching my commute to metro?',
-];
+const STARTER_PROMPTS_BY_PERSONA: Record<Persona, string[]> = {
+  family_kids: [
+    'Is it safe for my kids to play outside today?',
+    'How do I keep indoor air clean without a purifier?',
+    'What is the impact of switching my commute to metro?',
+  ],
+  elderly: [
+    'Should elders skip their morning walk today?',
+    'How do I size a purifier for a 20 m² bedroom?',
+    'How do I check my N95 fit at home?',
+  ],
+  asthma: [
+    'How do I size a purifier for a 20 m² bedroom?',
+    'How do I keep indoor air clean without a purifier?',
+    'How do I check my N95 fit at home?',
+  ],
+  commuter: [
+    'What is the impact of switching my commute to metro?',
+    'What is the impact if I cycle 4 km instead of driving?',
+    'How do I check my N95 fit at home?',
+  ],
+  outdoor_worker: [
+    'How do I check my N95 fit at home?',
+    'When does AQI usually dip during the day?',
+    'Is it safe to exercise outdoors today?',
+  ],
+  school_admin: [
+    'Draft a parent-group advisory for Severe AQI days.',
+    'How do I size a purifier for a 40 m² classroom?',
+    'What is the impact of switching commute to bus?',
+  ],
+};
 
 export function ChatPanel({ aqi }: { aqi?: number }) {
   const persona = useAppStore((s) => s.persona);
@@ -55,8 +82,10 @@ export function ChatPanel({ aqi }: { aqi?: number }) {
 
       <div
         ref={scrollRef}
-        className="flex-1 space-y-3 overflow-y-auto px-4 py-4"
+        role="log"
+        aria-label="Conversation history"
         aria-live="polite"
+        className="flex-1 space-y-3 overflow-y-auto px-4 py-4"
       >
         {messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
@@ -65,7 +94,7 @@ export function ChatPanel({ aqi }: { aqi?: number }) {
               Personalized for <strong className="text-mist-100">{PERSONA_LABELS[persona]}</strong>.
             </p>
             <div className="flex flex-wrap justify-center gap-2">
-              {STARTER_PROMPTS.map((prompt) => (
+              {STARTER_PROMPTS_BY_PERSONA[persona].map((prompt) => (
                 <button
                   key={prompt}
                   type="button"

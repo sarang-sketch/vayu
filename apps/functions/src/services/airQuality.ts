@@ -90,6 +90,7 @@ async function post<T>(path: string, body: unknown, schema: z.ZodType<T>): Promi
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(8000),
   });
   if (!response.ok) {
     throw upstreamError('google_air_quality', `HTTP ${response.status}`);

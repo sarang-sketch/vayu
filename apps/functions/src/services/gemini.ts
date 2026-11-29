@@ -149,7 +149,7 @@ export async function chat(req: ChatRequest): Promise<AiResult<ChatResponse>> {
   if (config.demo.ai) {
     logInfo('service.demo_fallback', { service: 'gemini', endpoint: 'chat' });
     return {
-      data: buildDemoChatReply(req.message, req.persona, req.aqi),
+      data: buildDemoChatReply(req.message, req.persona, req.aqi, req.city),
       meta: { model: 'demo-scenario', demo: true },
     };
   }

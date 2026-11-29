@@ -56,9 +56,16 @@ function GoogleMap({ wards }: { wards: WardCell[] }) {
             strokeWeight: 0,
           });
           circle.addListener('click', () => {
-            info.setContent(
-              `<div style="color:#0b1220;font-family:Inter,sans-serif"><strong>${ward.name}</strong><br/>AQI ${ward.aqi} · ${CATEGORY_META[categoryOf(ward.aqi)].label}</div>`,
+            const box = document.createElement('div');
+            box.style.color = '#0b1220';
+            box.style.fontFamily = 'Inter,sans-serif';
+            const title = document.createElement('strong');
+            title.textContent = ward.name;
+            const details = document.createTextNode(
+              `AQI ${ward.aqi} · ${CATEGORY_META[categoryOf(ward.aqi)].label}`,
             );
+            box.append(title, document.createElement('br'), details);
+            info.setContent(box);
             info.setPosition({ lat: ward.lat, lng: ward.lng });
             info.open({ map });
           });

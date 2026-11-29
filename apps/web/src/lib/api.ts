@@ -17,7 +17,8 @@ import type {
 } from '@vayusense/shared';
 import { getToken } from 'firebase/app-check';
 import { appCheck, auth } from '../config/firebase';
-import { env } from '../config/env';
+import { env, staticDemoMode } from '../config/env';
+import { staticDemoFetch } from './staticDemo';
 import { track } from './analytics';
 
 export interface ApiMeta {
@@ -72,6 +73,23 @@ async function authHeader(): Promise<Record<string, string>> {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  // Static demo: the API runs entirely in the browser (no backend deployed).
+  if (staticDemoMode) {
+    const demoResponse = await staticDemoFetch(path, init);
+    if (!demoResponse.ok) {
+      const body = (await demoResponse.json()) as {
+        error?: { code?: string; message?: string; requestId?: string };
+      };
+      throw new ApiClientError(
+        demoResponse.status,
+        body.error?.code ?? 'HTTP_ERROR',
+        body.error?.message ?? 'Request failed',
+        body.error?.requestId,
+      );
+    }
+    return (await demoResponse.json()) as T;
+  }
+
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(await authHeader()),
@@ -105,13 +123,16 @@ const qs = (params: Record<string, string | number>): string =>
 export const api = {
   health: () => request<HealthReport>('/api/health'),
 
-  currentAirQuality: (lat: number, lng: number, label?: string) =>
+  currentAirQuality: (lat: number, lng: number, label?: string, signal?: AbortSignal) =>
     request<AirQualitySnapshot>(
       `/api/air-quality/current?${qs({ lat, lng, ...(label ? { label } : {}) })}`,
+      { signal },
     ),
 
-  forecast: (lat: number, lng: number) =>
-    request<{ points: ForecastPoint[] }>(`/api/air-quality/forecast?${qs({ lat, lng })}`),
+  forecast: (lat: number, lng: number, signal?: AbortSignal) =>
+    request<{ points: ForecastPoint[] }>(`/api/air-quality/forecast?${qs({ lat, lng })}`, {
+      signal,
+    }),
 
   chat: (input: ChatRequest) =>
     request<ChatResponse & { meta: ApiMeta }>('/api/assistant/chat', {

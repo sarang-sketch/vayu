@@ -11,7 +11,7 @@ import {
   CircleDot,
 } from 'lucide-react';
 import type { CommunityReport } from '@vayusense/shared';
-import { Badge, Button, Card, SectionTitle, Skeleton } from '../components/ui';
+import { Badge, Button, Card, EmptyState, SectionTitle, Skeleton, cn } from '../components/ui';
 import { api } from '../lib/api';
 import { formatDateTime, relativeTime } from '../lib/format';
 import { executeRecaptcha } from '../lib/recaptcha';
@@ -40,6 +40,7 @@ export default function CommunityPage() {
   const coords = useAppStore((s) => s.coords);
 
   const [reports, setReports] = useState<CommunityReport[]>([]);
+  const [filter, setFilter] = useState<CommunityReport['category'] | 'all'>('all');
   const [loading, setLoading] = useState(true);
   const [feedError, setFeedError] = useState<string | null>(null);
 
@@ -93,12 +94,51 @@ export default function CommunityPage() {
     }
   };
 
+  const visibleReports =
+    filter === 'all' ? reports : reports.filter((report) => report.category === filter);
+
   return (
     <div className="space-y-6">
       <SectionTitle
         title="Community smog watch"
         subtitle="Neighbor-reported pollution sources, triaged with Google Cloud Natural Language sentiment so moderators see the most urgent reports first."
       />
+
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter reports by category">
+        <button
+          type="button"
+          aria-pressed={filter === 'all'}
+          onClick={() => setFilter('all')}
+          className={cn(
+            'chip transition',
+            filter === 'all'
+              ? 'border-teal-400/70 bg-teal-500/20 text-teal-200'
+              : 'hover:border-teal-400/50 hover:text-mist-100',
+          )}
+        >
+          All ({reports.length})
+        </button>
+        {Object.entries(CATEGORY_META).map(([key, meta]) => {
+          const cat = key as CommunityReport['category'];
+          const active = filter === cat;
+          return (
+            <button
+              key={cat}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setFilter(cat)}
+              className={cn(
+                'chip transition',
+                active
+                  ? 'border-teal-400/70 bg-teal-500/20 text-teal-200'
+                  : 'hover:border-teal-400/50 hover:text-mist-100',
+              )}
+            >
+              {meta.label}
+            </button>
+          );
+        })}
+      </div>
 
       <div className="grid gap-4 lg:grid-cols-5">
         <div className="space-y-3 lg:col-span-3">
@@ -117,8 +157,14 @@ export default function CommunityPage() {
               </Button>
             </Card>
           ) : null}
+          {!loading && !feedError && visibleReports.length === 0 ? (
+            <EmptyState
+              title="No reports in this category"
+              body="Switch back to All or submit a local observation using the form."
+            />
+          ) : null}
           {!loading && !feedError
-            ? reports.map((report) => {
+            ? visibleReports.map((report) => {
                 const meta = CATEGORY_META[report.category];
                 const Icon = meta.icon;
                 return (
@@ -211,11 +257,19 @@ export default function CommunityPage() {
                   value={description}
                   onChange={(event) => setDescription(event.target.value)}
                   maxLength={500}
+                  aria-invalid={Boolean(submitError)}
+                  aria-describedby={submitError ? 'community-submit-error' : 'community-char-count'}
                   placeholder="e.g. Garbage burning near the school gate since 6 AM…"
                 />
+                <span
+                  id="community-char-count"
+                  className="mt-1 block text-right text-[11px] text-mist-500"
+                >
+                  {description.length}/500
+                </span>
               </label>
               {submitError ? (
-                <p role="alert" className="text-sm text-red-300">
+                <p id="community-submit-error" role="alert" className="text-sm text-red-300">
                   {submitError}
                 </p>
               ) : null}

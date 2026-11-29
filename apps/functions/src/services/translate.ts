@@ -3,18 +3,10 @@
  * Demo mode ships pre-translated Hindi advisories; unsupported targets pass
  * through unchanged so the UI never breaks.
  */
+import { translateDemoAdvisory } from '@vayusense/shared';
 import { z } from 'zod';
 import { config } from '../config';
 import { logWarn } from '../lib/logger';
-
-const HI_ADVISORIES: Record<string, string> = {
-  'Health emergency: serious risk for everyone. Avoid all outdoor exposure, seal windows, run purifiers, follow official advisories.':
-    'स्वास्थ्य आपातकाल: सभी के लिए गंभीर जोखिम। बाहर जाने से बचें, खिड़कियां बंद रखें, एयर प्यूरीफायर चलाएं और आधिकारिक सलाह का पालन करें।',
-  'Respiratory illness on prolonged exposure. Keep kids and elders indoors, run purification, N95 mandatory outside.':
-    'लंबे समय तक संपर्क से श्वसन रोग का खतरा। बच्चों और बुजुर्गों को घर के अंदर रखें, प्यूरीफायर चलाएं, बाहर N95 अनिवार्य।',
-  'Breathing discomfort for most people on prolonged exposure. Prefer indoor activities; use N95 outdoors.':
-    'अधिकांश लोगों को सांस लेने में तकलीफ हो सकती है। घर के अंदर गतिविधियां करें; बाहर N95 पहनें।',
-};
 
 const translateResponseSchema = z.object({
   data: z.object({ translations: z.array(z.object({ translatedText: z.string() })) }).optional(),
@@ -29,10 +21,7 @@ export async function translateText(text: string, target: string): Promise<Trans
   if (target === 'en') return { translatedText: text, source: 'passthrough' };
 
   if (config.demo.translate) {
-    const hit = target === 'hi' ? HI_ADVISORIES[text] : undefined;
-    return hit
-      ? { translatedText: hit, source: 'demo_dictionary' }
-      : { translatedText: text, source: 'passthrough' };
+    return translateDemoAdvisory(text, target);
   }
 
   try {
@@ -42,6 +31,7 @@ export async function translateText(text: string, target: string): Promise<Trans
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ q: text, target, format: 'text' }),
+        signal: AbortSignal.timeout(8000),
       },
     );
     if (!response.ok) throw new Error(`HTTP ${response.status}`);

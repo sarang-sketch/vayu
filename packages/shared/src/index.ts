@@ -7,3 +7,5 @@ export * from './types';
 export * from './aqi';
 export * from './impact';
 export * from './schemas';
+export * from './demo';
+export * from './decisionEngine';

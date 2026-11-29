@@ -1,4 +1,5 @@
 /** Indoor air quality playbook: hacks, DIY purification, ventilation timing. */
+import { useState } from 'react';
 import { Droplets, Fan, Flame, Home, ShieldCheck, Wind } from 'lucide-react';
 import { CATEGORY_META } from '@vayusense/shared';
 import { Badge, Card, SectionTitle } from '../components/ui';
@@ -62,8 +63,13 @@ export default function IndoorPage() {
   const city = useAppStore((s) => s.city);
   const coords = useAppStore((s) => s.coords);
   const { snapshot, forecast } = useAirQuality(coords, city);
+  const [roomArea, setRoomArea] = useState(20);
+  const [ceilingM, setCeilingM] = useState(3);
 
   const ventilation = snapshot ? CATEGORY_META[snapshot.category].ventilation : 'limited';
+  const aqiNow = snapshot?.aqi ?? 415;
+  const targetAch = aqiNow > 300 ? 4 : 3;
+  const requiredCadr = Math.round(roomArea * ceilingM * targetAch);
   const cleanestHour =
     forecast.length > 0
       ? forecast.reduce((best, p) => (p.aqi < best.aqi ? p : best), forecast[0])
@@ -123,6 +129,53 @@ export default function IndoorPage() {
           Widely validated in classroom studies; ideal for schools and community halls during Severe
           episodes.
         </p>
+      </Card>
+
+      <Card>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h3 className="font-display text-base font-semibold text-white">
+              Room purifier CADR calculator
+            </h3>
+            <p className="mt-1 text-sm text-mist-500">
+              At AQI {aqiNow}, target {targetAch} air changes per hour (ACH) to keep indoor PM2.5
+              low.
+            </p>
+          </div>
+          <div className="rounded-xl bg-ink-900/70 px-4 py-2.5 text-right">
+            <p className="text-xs text-mist-500">Minimum CADR needed</p>
+            <p className="font-display text-2xl font-bold text-teal-300">{requiredCadr} m³/h</p>
+          </div>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <label className="text-xs text-mist-500">
+            Room floor area (m²)
+            <input
+              type="number"
+              min={5}
+              max={200}
+              value={roomArea}
+              onChange={(event) =>
+                setRoomArea(Math.min(200, Math.max(5, Number(event.target.value) || 5)))
+              }
+              className="input mt-1"
+            />
+          </label>
+          <label className="text-xs text-mist-500">
+            Ceiling height (m)
+            <input
+              type="number"
+              min={2}
+              max={6}
+              step={0.5}
+              value={ceilingM}
+              onChange={(event) =>
+                setCeilingM(Math.min(6, Math.max(2, Number(event.target.value) || 3)))
+              }
+              className="input mt-1"
+            />
+          </label>
+        </div>
       </Card>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

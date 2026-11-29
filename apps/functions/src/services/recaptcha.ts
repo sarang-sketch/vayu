@@ -50,6 +50,7 @@ export async function assessCommunityToken(token?: string): Promise<AssessmentRe
             expectedAction: 'community_report',
           },
         }),
+        signal: AbortSignal.timeout(8000),
       },
     );
     if (!response.ok) throw new Error(`HTTP ${response.status}`);

@@ -17,6 +17,8 @@ const envSchema = z.object({
   VITE_RECAPTCHA_SITE_KEY: z.string().default(''),
   VITE_FCM_VAPID_KEY: z.string().default(''),
   VITE_GA4_MEASUREMENT_ID: z.string().default(''),
+  /** "1" builds a fully self-contained static demo (browser-side API). */
+  VITE_STATIC_DEMO: z.string().default(''),
 });
 
 export const env = envSchema.parse(import.meta.env);
@@ -29,6 +31,9 @@ export const firebaseEnabled =
 export const mapsEnabled = env.VITE_GOOGLE_MAPS_API_KEY.length > 0;
 export const recaptchaEnabled = env.VITE_RECAPTCHA_SITE_KEY.length > 0;
 export const fcmEnabled = firebaseEnabled && env.VITE_FCM_VAPID_KEY.length > 0;
+
+/** True when the build is a self-contained static demo (browser-side API). */
+export const staticDemoMode = env.VITE_STATIC_DEMO === '1';
 
 /** True when no Google credentials are configured at all. */
 export const fullDemoMode = !firebaseEnabled && !mapsEnabled;

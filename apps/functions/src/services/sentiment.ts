@@ -4,56 +4,12 @@
  * Demo/fallback: a deterministic lexicon scorer so moderation triage still
  * works offline. Scores are in [-1, 1].
  */
+import { lexiconSentiment } from '@vayusense/shared';
 import { z } from 'zod';
 import { config } from '../config';
 import { logInfo, logWarn } from '../lib/logger';
 
-const NEGATIVE_WORDS = [
-  'smoke',
-  'burning',
-  'terrible',
-  'choking',
-  'awful',
-  'dangerous',
-  'angry',
-  'worst',
-  'sick',
-  'polluted',
-  'hazard',
-  'suffocating',
-  'bad',
-  'severe',
-  'toxic',
-  'illegal',
-];
-const POSITIVE_WORDS = [
-  'great',
-  'good',
-  'clean',
-  'happy',
-  'thanks',
-  'initiative',
-  'better',
-  'improved',
-  'love',
-  'excellent',
-  'hope',
-  'proud',
-  'community',
-  'success',
-];
-
-/** Deterministic lexicon sentiment in [-1, 1]. */
-export function lexiconSentiment(text: string): number {
-  const words = text
-    .toLowerCase()
-    .split(/[^a-z]+/)
-    .filter(Boolean);
-  const neg = words.filter((w) => NEGATIVE_WORDS.includes(w)).length;
-  const pos = words.filter((w) => POSITIVE_WORDS.includes(w)).length;
-  const score = (pos - neg) / (pos + neg + 2);
-  return Math.round(score * 100) / 100;
-}
+export { lexiconSentiment };
 
 const nlResponseSchema = z.object({
   documentSentiment: z.object({ score: z.number(), magnitude: z.number().optional() }).optional(),
@@ -78,6 +34,7 @@ export async function analyzeSentiment(text: string): Promise<SentimentResult> {
           document: { type: 'PLAIN_TEXT', content: text },
           encodingType: 'UTF8',
         }),
+        signal: AbortSignal.timeout(8000),
       },
     );
     if (!response.ok) throw new Error(`HTTP ${response.status}`);

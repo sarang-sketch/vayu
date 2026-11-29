@@ -4,4 +4,5 @@ coverage/
 dev-dist/
 package-lock.json
 .firebase/
+launch-video/
 *.md

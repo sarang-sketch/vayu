@@ -18,6 +18,10 @@ export default function SettingsPage() {
   const setPersona = useAppStore((s) => s.setPersona);
   const city = useAppStore((s) => s.city);
   const setCity = useAppStore((s) => s.setCity);
+  const householdSize = useAppStore((s) => s.householdSize);
+  const setHouseholdSize = useAppStore((s) => s.setHouseholdSize);
+  const commuteKm = useAppStore((s) => s.commuteKm);
+  const setCommuteKm = useAppStore((s) => s.setCommuteKm);
   const locale = useAppStore((s) => s.locale);
   const setLocale = useAppStore((s) => s.setLocale);
 
@@ -100,6 +104,30 @@ export default function SettingsPage() {
               maxLength={80}
             />
           </label>
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <label className="block text-xs text-mist-500">
+              Household size
+              <input
+                type="number"
+                min={1}
+                max={12}
+                value={householdSize}
+                onChange={(event) => setHouseholdSize(Number(event.target.value) || 1)}
+                className="input mt-1"
+              />
+            </label>
+            <label className="block text-xs text-mist-500">
+              Daily commute (km)
+              <input
+                type="number"
+                min={0}
+                max={200}
+                value={commuteKm}
+                onChange={(event) => setCommuteKm(Number(event.target.value) || 0)}
+                className="input mt-1"
+              />
+            </label>
+          </div>
           <div className="mt-3">
             <p className="text-xs text-mist-500">Advisory language</p>
             <div className="mt-1 flex gap-2">

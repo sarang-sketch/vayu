@@ -29,3 +29,6 @@ Thumbs.db
 
 # PWA dev artifacts
 dev-dist/
+
+# Local media / video renders (keep repo < 10 MB)
+launch-video/

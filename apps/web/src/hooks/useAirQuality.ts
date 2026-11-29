@@ -29,8 +29,8 @@ export function useAirQuality(
     setError(null);
 
     Promise.all([
-      api.currentAirQuality(coords.lat, coords.lng, label),
-      api.forecast(coords.lat, coords.lng),
+      api.currentAirQuality(coords.lat, coords.lng, label, controller.signal),
+      api.forecast(coords.lat, coords.lng, controller.signal),
     ])
       .then(([current, outlook]) => {
         if (controller.signal.aborted) return;

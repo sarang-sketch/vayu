@@ -94,7 +94,11 @@ export function SwapCard({ swap }: { swap: SwapDefinition }) {
             min={0.1}
             step={0.5}
             value={quantity}
-            onChange={(event) => setQuantity(Number(event.target.value) || 0.1)}
+            onChange={(event) => {
+              const nextQty = Math.max(0.1, Number(event.target.value) || 0.1);
+              setQuantity(nextQty);
+              if (isAdopted) adoptSwap(swap.id, { quantityPerDay: nextQty, daysPerWeek: days });
+            }}
             className="input mt-1"
             aria-label={`${swap.title}: ${swap.unit} per day`}
           />
@@ -106,7 +110,12 @@ export function SwapCard({ swap }: { swap: SwapDefinition }) {
             min={1}
             max={7}
             value={days}
-            onChange={(event) => setDays(Math.min(7, Math.max(1, Number(event.target.value) || 1)))}
+            onChange={(event) => {
+              const nextDays = Math.min(7, Math.max(1, Number(event.target.value) || 1));
+              setDays(nextDays);
+              if (isAdopted)
+                adoptSwap(swap.id, { quantityPerDay: quantity, daysPerWeek: nextDays });
+            }}
             className="input mt-1"
             aria-label={`${swap.title}: days per week`}
           />

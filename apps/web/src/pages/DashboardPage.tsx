@@ -1,7 +1,7 @@
 /** Dashboard: live AQI, health advisory, forecast, pollutants, quick actions. */
 import { Link } from 'react-router-dom';
 import { ArrowRight, Fan, MessageCircle, Recycle, RefreshCw, Wind } from 'lucide-react';
-import { CATEGORY_META } from '@vayusense/shared';
+import { CATEGORY_META, PERSONA_LABELS, type Persona } from '@vayusense/shared';
 import { AqiGauge } from '../components/aqi/AqiGauge';
 import { AdvisoryBanner } from '../components/aqi/AdvisoryBanner';
 import { ForecastChart } from '../components/aqi/ForecastChart';
@@ -33,6 +33,8 @@ const QUICK_ACTIONS = [
 ];
 
 export default function DashboardPage() {
+  const persona = useAppStore((s) => s.persona);
+  const setPersona = useAppStore((s) => s.setPersona);
   const city = useAppStore((s) => s.city);
   const coords = useAppStore((s) => s.coords);
   const { snapshot, forecast, loading, error, refresh } = useAirQuality(coords, city);
@@ -52,10 +54,31 @@ export default function DashboardPage() {
           </p>
           <h1 className="mt-1 font-display text-3xl font-bold text-white">{city}</h1>
         </div>
-        <Button variant="ghost" onClick={refresh} disabled={loading}>
-          <RefreshCw className={loading ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} aria-hidden="true" />
-          Refresh
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="sr-only" htmlFor="dashboard-persona">
+            Active household persona
+          </label>
+          <select
+            id="dashboard-persona"
+            className="input w-auto py-2 text-xs"
+            value={persona}
+            onChange={(event) => setPersona(event.target.value as Persona)}
+            aria-label="Active household persona"
+          >
+            {Object.entries(PERSONA_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <Button variant="ghost" onClick={refresh} disabled={loading}>
+            <RefreshCw
+              className={loading ? 'h-4 w-4 animate-spin' : 'h-4 w-4'}
+              aria-hidden="true"
+            />
+            Refresh
+          </Button>
+        </div>
       </div>
 
       {error ? (
